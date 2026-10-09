@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Materi - EduLearn</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f5f8fc;
+            color: #173b57;
+            padding: 40px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: auto;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #e3eaf2;
+            border-radius: 14px;
+            padding: 30px;
+        }
+
+        h1 {
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #64748b;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #d9e2ec;
+            border-radius: 9px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        textarea {
+            min-height: 220px;
+            resize: vertical;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: #2d8bea;
+        }
+
+        .error {
+            color: #dc2626;
+            font-size: 13px;
+            margin-top: 6px;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .btn {
+            padding: 12px 18px;
+            border-radius: 9px;
+            border: none;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .back {
+            background: #e8eef5;
+            color: #173b57;
+        }
+
+        .save {
+            background: #2d8bea;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="card">
+
+        <h1>Edit Materi</h1>
+        <p class="subtitle">Perbarui data materi pembelajaran.</p>
+
+        <form
+            action="{{ route('admin.materials.update', $material->id) }}"
+            method="POST"
+        >
+
+            @csrf
+            @method('PUT')
+
+            <div class="form-group">
+                <label for="subject_id">Pelajaran</label>
+
+                <select name="subject_id" id="subject_id" required>
+
+                    @foreach($subjects as $subject)
+                        <option
+                            value="{{ $subject->id }}"
+                            {{ old('subject_id', $material->subject_id) == $subject->id ? 'selected' : '' }}
+                        >
+                            {{ $subject->name }}
+                        </option>
+                    @endforeach
+
+                </select>
+
+                @error('subject_id')
+                    <div class="error">{{ $message }}</div>
+                @enderror
+            </div>
+
+
+            <div class="form-group">
+                <label for="title">Judul Materi</label>
+
+                <input
+                    type="text"
+                    name="title"
+                    id="title"
+                    value="{{ old('title', $material->title) }}"
+                    required
+                >
+
+                @error('title')
+                    <div class="error">{{ $message }}</div>
+                @enderror
+            </div>
+
+
+            <div class="form-group">
+                <label for="content">Isi Materi</label>
+
+                <textarea
+                    name="content"
+                    id="content"
+                    required
+                >{{ old('content', $material->content) }}</textarea>
+
+                @error('content')
+                    <div class="error">{{ $message }}</div>
+                @enderror
+            </div>
+
+
+            <div class="buttons">
+
+                <a href="{{ route('admin.materials') }}" class="btn back">
+                    Batal
+                </a>
+
+                <button type="submit" class="btn save">
+                    Simpan Perubahan
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+</body>
+</html>
