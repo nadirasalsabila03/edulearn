@@ -47,14 +47,22 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/pelajaran', [SubjectController::class, 'index'])
         ->name('pelajaran');
-
-    Route::get('/latihan', function () {
-        return view('latihan');
-    })->name('latihan');
+    
+    Route::get('/latihan', [QuizController::class, 'studentIndex'])
+    ->name('latihan');
 
     Route::get('/profil', function () {
         return view('profil');
     })->name('profil');
+
+    Route::get('/quiz/{quiz}', [QuizController::class, 'showQuiz'])
+    ->name('quiz.start');
+
+    Route::post('/quiz/{quiz}', [QuizController::class, 'submitQuiz'])
+    ->name('quiz.submit');
+
+    Route::get('/hasil-quiz/{result}', [QuizController::class, 'showResult'])
+    ->name('quiz.result');
 
 
     // ====================
@@ -155,5 +163,12 @@ Route::middleware('auth')->group(function () {
 
     Route::delete('/admin/quizzes/{quiz}', [QuizController::class, 'destroy'])
         ->name('admin.quizzes.destroy');
+
+      // ADMIN - KELOLA SOAL QUIZ
+    Route::get('/admin/quizzes/{quiz}/questions/create', [QuestionController::class, 'create'])
+    ->name('admin.questions.create');
+
+    Route::post('/admin/quizzes/{quiz}/questions', [QuestionController::class, 'store'])
+    ->name('admin.questions.store');
 
 });

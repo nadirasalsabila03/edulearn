@@ -5,9 +5,19 @@ namespace App\Http\Controllers;
 use App\Models\Quiz;
 use App\Models\Subject;
 use Illuminate\Http\Request;
+use App\Models\Result;
 
 class QuizController extends Controller
 {
+    public function studentIndex()
+{
+    $quizzes = Quiz::with('subject')
+        ->latest()
+        ->get();
+
+    return view('latihan', compact('quizzes'));
+}
+
     public function adminIndex()
     {
         if (!auth()->check() || auth()->user()->role !== 'admin') {
@@ -99,4 +109,79 @@ class QuizController extends Controller
             ->route('admin.quizzes')
             ->with('success', 'Quiz berhasil dihapus.');
     }
+
+    // MENAMPILKAN SOAL QUIZ UNTUK SISWA
+public function showQuiz(Quiz $quiz)
+{
+    $quiz->load('subject', 'questions');
+
+    if ($quiz->questions->isEmpty()) {
+        return redirect()
+            ->route('latihan')
+            ->with('error', 'Quiz ini belum memiliki soal.');
+    }
+
+    return view('quiz-kerjakan', compact('quiz'));
+}
+
+
+// MEMERIKSA JAWABAN DAN MENYIMPAN NILAI
+public function submitQuiz(Request $request, Quiz $quiz)
+{
+    $quiz->load('questions');
+
+    $questions = $quiz->questions;
+
+    if ($questions->isEmpty()) {
+        return redirect()
+            ->route('latihan')
+            ->with('error', 'Quiz ini belum memiliki soal.');
+    }
+
+    $request->validate([
+        'answers' => 'nullable|array',
+        'answers.*' => 'nullable|string|in:A,B,C,D',
+    ]);
+
+    $answers = $request->input('answers', []);
+    $correct = 0;
+    $total = $questions->count();
+
+    foreach ($questions as $question) {
+        $studentAnswer = strtoupper(
+            $answers[$question->id] ?? ''
+        );
+
+        $correctAnswer = strtoupper(
+            trim($question->correct_answer ?? '')
+        );
+
+        if ($studentAnswer !== '' && $studentAnswer === $correctAnswer) {
+            $correct++;
+        }
+    }
+
+    $score = (int) round(($correct / $total) * 100);
+
+    $result = Result::create([
+        'user_id' => auth()->id(),
+        'quiz_id' => $quiz->id,
+        'score' => $score,
+    ]);
+
+    return redirect()->route('quiz.result', $result);
+}
+
+
+// MENAMPILKAN HASIL QUIZ
+public function showResult(Result $result)
+{
+    if ((int) $result->user_id !== (int) auth()->id()) {
+        abort(403);
+    }
+
+    $result->load('quiz.subject');
+
+    return view('quiz-hasil', compact('result'));
+}
 }

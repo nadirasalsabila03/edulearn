@@ -339,7 +339,6 @@
 
         </div>
 
-
         <ul class="menu">
 
             <li>
@@ -405,7 +404,6 @@
 
     </aside>
 
-
     <!-- MAIN -->
 
     <main class="main">
@@ -424,7 +422,6 @@
                 >
 
             </div>
-
 
             <div class="profile">
 
@@ -448,7 +445,6 @@
 
         </div>
 
-
         <!-- TITLE -->
 
         <div class="page-title">
@@ -464,244 +460,39 @@
 
         </div>
 
-
         <!-- QUIZ -->
 
         <div class="quiz-list">
+            @forelse ($quizzes as $quiz)
+                <div class="quiz-card">
+                    <div class="quiz-icon">📝</div>
 
-            <!-- MATEMATIKA -->
+                    <h3>{{ $quiz->title }}</h3>
 
-            <div class="quiz-card">
+                    <p>
+                        Mata Pelajaran:
+                        {{ $quiz->subject->name ?? 'Belum ditentukan' }}
+                    </p>
 
-                <div class="quiz-icon">
-                    📐
-                </div>
+                    <p>
+                        {{ $quiz->description ?? 'Kerjakan quiz ini untuk menguji pemahamanmu.' }}
+                    </p>
 
-                <h3>
-                    Latihan Matematika
-                </h3>
+                    <div class="quiz-info">
+                        <span>📝 {{ $quiz->questions->count() }} Soal</span>
+                    </div>
 
-                <p>
-                    Uji pemahamanmu mengenai materi matematika
-                    yang sudah dipelajari.
-                </p>
-
-                <div class="quiz-info">
-
-                    <span>
-                        📝 10 Soal
-                    </span>
-
-                    <span>
-                        ⏱️ 15 Menit
-                    </span>
-
-                </div>
-
-                <a
-                    href="#"
-                    class="quiz-button"
-                >
-                    Mulai Latihan →
-                </a>
-
-            </div>
-
-
-            <!-- FISIKA -->
-
-            <div class="quiz-card">
-
-                <div class="quiz-icon">
-                    ⚛️
-                </div>
-
-                <h3>
-                    Quiz Fisika
-                </h3>
-
-                <p>
-                    Kerjakan soal-soal fisika untuk menguji
-                    pemahaman materi yang telah dipelajari.
-                </p>
-
-                <div class="quiz-info">
-
-                    <span>
-                        📝 10 Soal
-                    </span>
-
-                    <span>
-                        ⏱️ 15 Menit
-                    </span>
-
-                </div>
-
-                <a
-                    href="#"
-                    class="quiz-button"
-                >
+                    <a href="{{ route('quiz.start', $quiz->id) }}" class="quiz-button">
                     Mulai Quiz →
-                </a>
-
-            </div>
-
-
-            <!-- KIMIA -->
-
-            <div class="quiz-card">
-
-                <div class="quiz-icon">
-                    🧪
+                    </a>
                 </div>
-
-                <h3>
-                    Latihan Kimia
-                </h3>
-
-                <p>
-                    Latihan soal untuk memperkuat pemahaman
-                    konsep kimia.
-                </p>
-
-                <div class="quiz-info">
-
-                    <span>
-                        📝 10 Soal
-                    </span>
-
-                    <span>
-                        ⏱️ 15 Menit
-                    </span>
-
+            @empty
+                <div class="empty">
+                    <div class="empty-icon">📝</div>
+                    <h3>Belum Ada Quiz</h3>
+                    <p>Quiz yang ditambahkan admin akan muncul di sini.</p>
                 </div>
-
-                <a
-                    href="#"
-                    class="quiz-button"
-                >
-                    Mulai Latihan →
-                </a>
-
-            </div>
-
-
-            <!-- BIOLOGI -->
-
-            <div class="quiz-card">
-
-                <div class="quiz-icon">
-                    🧬
-                </div>
-
-                <h3>
-                    Quiz Biologi
-                </h3>
-
-                <p>
-                    Uji pemahamanmu mengenai berbagai materi
-                    biologi SMA.
-                </p>
-
-                <div class="quiz-info">
-
-                    <span>
-                        📝 10 Soal
-                    </span>
-
-                    <span>
-                        ⏱️ 15 Menit
-                    </span>
-
-                </div>
-
-                <a
-                    href="#"
-                    class="quiz-button"
-                >
-                    Mulai Quiz →
-                </a>
-
-            </div>
-
-
-            <!-- BAHASA INDONESIA -->
-
-            <div class="quiz-card">
-
-                <div class="quiz-icon">
-                    📖
-                </div>
-
-                <h3>
-                    Latihan Bahasa Indonesia
-                </h3>
-
-                <p>
-                    Latihan membaca, memahami teks,
-                    dan kemampuan berbahasa Indonesia.
-                </p>
-
-                <div class="quiz-info">
-
-                    <span>
-                        📝 10 Soal
-                    </span>
-
-                    <span>
-                        ⏱️ 15 Menit
-                    </span>
-
-                </div>
-
-                <a
-                    href="#"
-                    class="quiz-button"
-                >
-                    Mulai Latihan →
-                </a>
-
-            </div>
-
-
-            <!-- BAHASA INGGRIS -->
-
-            <div class="quiz-card">
-
-                <div class="quiz-icon">
-                    🌎
-                </div>
-
-                <h3>
-                    Quiz Bahasa Inggris
-                </h3>
-
-                <p>
-                    Latihan vocabulary, grammar,
-                    reading, dan pemahaman Bahasa Inggris.
-                </p>
-
-                <div class="quiz-info">
-
-                    <span>
-                        📝 10 Soal
-                    </span>
-
-                    <span>
-                        ⏱️ 15 Menit
-                    </span>
-
-                </div>
-
-                <a
-                    href="#"
-                    class="quiz-button"
-                >
-                    Mulai Quiz →
-                </a>
-
-            </div>
-
+            @endforelse
         </div>
 
     </main>
