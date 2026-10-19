@@ -371,6 +371,14 @@
                                         Edit
                                     </a>
 
+                                    <!-- KELOLA SOAL -->
+                                    <a
+                                        href="{{ route('admin.questions.create', $quiz->id) }}"
+                                        class="btn btn-edit"
+                                    >
+                                        Kelola Soal
+                                    </a>
+
 
                                     <!-- HAPUS -->
                                     <form

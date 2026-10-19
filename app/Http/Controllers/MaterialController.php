@@ -120,4 +120,16 @@ class MaterialController extends Controller
             ->route('admin.materials')
             ->with('success', 'Materi berhasil dihapus.');
     }
+
+    // =========================
+    // SISWA - DETAIL MATERI
+    // =========================
+
+    public function show(Material $material)
+    {
+        $material->load('subject');
+
+        return view('materi-detail', compact('material'));
+    }
+
 }

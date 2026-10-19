@@ -333,6 +333,93 @@
     </style>
 </head>
 
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const searchInput = document.getElementById('searchInput');
+    const courses = document.querySelectorAll('.course');
+    const filterButtons = document.querySelectorAll('.filter button');
+
+    let activeFilter = 'Semua';
+
+    function filterCourses() {
+        const keyword = searchInput.value.trim().toLowerCase();
+
+        courses.forEach(function (course) {
+            const heading = course.querySelector('h3');
+            const paragraphs = course.querySelectorAll('p');
+
+            const name = heading
+                ? heading.textContent.trim().toLowerCase()
+                : '';
+
+            const description = Array.from(paragraphs)
+                .map(function (p) {
+                    return p.textContent.trim().toLowerCase();
+                })
+                .join(' ');
+
+            // Pencarian teks
+            let matchesSearch =
+                name.includes(keyword) ||
+                description.includes(keyword);
+
+            // Kata sains menampilkan Fisika, Kimia, dan Biologi
+            if (keyword === 'sains') {
+                matchesSearch = [
+                    'fisika',
+                    'kimia',
+                    'biologi'
+                ].some(function (subject) {
+                    return name.includes(subject);
+                });
+            }
+
+            // Kata bahasa menampilkan Bahasa Indonesia dan Bahasa Inggris
+            if (keyword === 'bahasa') {
+                matchesSearch = name.includes('bahasa');
+            }
+
+            // Filter kategori
+            let matchesFilter = true;
+
+            if (activeFilter === 'Matematika') {
+                matchesFilter = name.includes('matematika');
+            } else if (activeFilter === 'Sains') {
+                matchesFilter = [
+                    'fisika',
+                    'kimia',
+                    'biologi'
+                ].some(function (subject) {
+                    return name.includes(subject);
+                });
+            } else if (activeFilter === 'Bahasa') {
+                matchesFilter = name.includes('bahasa');
+            }
+
+            course.style.display =
+                matchesSearch && matchesFilter ? '' : 'none';
+        });
+    }
+
+    if (searchInput) {
+        searchInput.addEventListener('input', filterCourses);
+    }
+
+    filterButtons.forEach(function (button) {
+        button.addEventListener('click', function () {
+            filterButtons.forEach(function (item) {
+                item.classList.remove('active');
+            });
+
+            button.classList.add('active');
+            activeFilter = button.textContent.trim();
+
+            filterCourses();
+        });
+    });
+});
+</script>
+
 <body>
 
 <div class="container">
@@ -411,8 +498,9 @@
                 <span>⌕</span>
 
                 <input
-                    type="text"
-                    placeholder="Cari materi, pelajaran, atau latihan soal..."
+                type="text"
+                id="searchInput"
+                placeholder="Cari materi, pelajaran, atau latihan soal..."
                 >
             </div>
 
@@ -473,8 +561,7 @@
 
                 @foreach ($subjects as $subject)
 
-                    <div class="course">
-
+                    <div class="course" data-name="{{ strtolower($subject->name . ' ' . ($subject->description ?? '')) }}">
                         <div class="course-icon">
                             📚
                         </div>
@@ -496,12 +583,18 @@
                             <span>0%</span>
                         </div>
 
+                        @if ($subject->materials->count() > 0)
                         <a
-                            href="{{ route('pelajaran') }}"
+                            href="{{ route('materi.show', $subject->materials->first()->id) }}"
                             class="learn-button"
                         >
-                            Lanjut Belajar →
+                            Baca Materi →
                         </a>
+                        @else
+                            <span class="learn-button" style="background: #9ca3af;">
+                            Materi Belum Tersedia
+                        </span>
+                        @endif
 
                     </div>
 

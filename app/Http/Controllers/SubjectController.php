@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Subject;
 use Illuminate\Http\Request;
+use App\Models\Material;
 
 class SubjectController extends Controller
 {
@@ -15,13 +16,12 @@ class SubjectController extends Controller
     {
         if (!auth()->check()) {
             abort(403);
-        }
+    }
 
-        $subjects = Subject::all();
+        $subjects = Subject::with('materials')->get();
 
         return view('pelajaran', compact('subjects'));
     }
-
 
     // =========================
     // ADMIN - DAFTAR PELAJARAN

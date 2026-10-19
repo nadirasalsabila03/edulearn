@@ -41,28 +41,39 @@ Route::post('/logout', [AuthController::class, 'logout'])
 
 Route::middleware('auth')->group(function () {
 
+    // Dashboard
     Route::get('/dashboard', function () {
         return view('dashboard');
     })->name('dashboard');
 
+    // Daftar pelajaran
     Route::get('/pelajaran', [SubjectController::class, 'index'])
         ->name('pelajaran');
-    
-    Route::get('/latihan', [QuizController::class, 'studentIndex'])
-    ->name('latihan');
 
+    // Detail materi untuk siswa
+    Route::get('/materi/{material}', [MaterialController::class, 'show'])
+        ->name('materi.show');
+
+    // Latihan quiz
+    Route::get('/latihan', [QuizController::class, 'studentIndex'])
+        ->name('latihan');
+
+    // Profil
     Route::get('/profil', function () {
         return view('profil');
     })->name('profil');
 
+    // Mengerjakan quiz
     Route::get('/quiz/{quiz}', [QuizController::class, 'showQuiz'])
-    ->name('quiz.start');
+        ->name('quiz.start');
 
+    // Mengirim jawaban quiz
     Route::post('/quiz/{quiz}', [QuizController::class, 'submitQuiz'])
-    ->name('quiz.submit');
+        ->name('quiz.submit');
 
+    // Hasil quiz
     Route::get('/hasil-quiz/{result}', [QuizController::class, 'showResult'])
-    ->name('quiz.result');
+        ->name('quiz.result');
 
 
     // ====================
@@ -164,11 +175,15 @@ Route::middleware('auth')->group(function () {
     Route::delete('/admin/quizzes/{quiz}', [QuizController::class, 'destroy'])
         ->name('admin.quizzes.destroy');
 
-      // ADMIN - KELOLA SOAL QUIZ
+
+    // ====================
+    // ADMIN - KELOLA SOAL QUIZ
+    // ====================
+
     Route::get('/admin/quizzes/{quiz}/questions/create', [QuestionController::class, 'create'])
-    ->name('admin.questions.create');
+        ->name('admin.questions.create');
 
     Route::post('/admin/quizzes/{quiz}/questions', [QuestionController::class, 'store'])
-    ->name('admin.questions.store');
+        ->name('admin.questions.store');
 
 });
