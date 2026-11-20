@@ -102,6 +102,16 @@
             background: #2d8bea;
             color: white;
         }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+
+            .card {
+                padding: 20px;
+            }
+        }
     </style>
 </head>
 
@@ -118,6 +128,7 @@
 
             @csrf
 
+            <!-- PILIH PELAJARAN -->
             <div class="form-group">
                 <label for="subject_id">Pelajaran</label>
 
@@ -139,7 +150,32 @@
                 @enderror
             </div>
 
+            <!-- PILIH KELAS -->
+            <div class="form-group">
+                <label for="grade">Kelas</label>
 
+                <select name="grade" id="grade" required>
+                    <option value="">-- Pilih Kelas --</option>
+
+                    <option value="10" {{ old('grade') == '10' ? 'selected' : '' }}>
+                        Kelas 10
+                    </option>
+
+                    <option value="11" {{ old('grade') == '11' ? 'selected' : '' }}>
+                        Kelas 11
+                    </option>
+
+                    <option value="12" {{ old('grade') == '12' ? 'selected' : '' }}>
+                        Kelas 12
+                    </option>
+                </select>
+
+                @error('grade')
+                    <div class="error">{{ $message }}</div>
+                @enderror
+            </div>
+
+            <!-- JUDUL MATERI -->
             <div class="form-group">
                 <label for="title">Judul Materi</label>
 
@@ -157,7 +193,7 @@
                 @enderror
             </div>
 
-
+            <!-- ISI MATERI -->
             <div class="form-group">
                 <label for="content">Isi Materi</label>
 
@@ -173,7 +209,7 @@
                 @enderror
             </div>
 
-
+            <!-- TOMBOL -->
             <div class="buttons">
 
                 <a href="{{ route('admin.materials') }}" class="btn back">

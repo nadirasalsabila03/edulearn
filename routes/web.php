@@ -1,6 +1,9 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\SubjectController;
@@ -9,7 +12,7 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\MaterialController;
 use App\Http\Controllers\QuizController;
 use App\Http\Controllers\QuestionController;
-
+use App\Http\Controllers\SettingController;
 
 // ====================
 // LOGIN & REGISTER
@@ -31,49 +34,80 @@ Route::get('/register', [AuthController::class, 'showRegister'])
 Route::post('/register', [AuthController::class, 'register'])
     ->name('register.process');
 
-Route::post('/logout', [AuthController::class, 'logout'])
-    ->name('logout');
-
 
 // ====================
-// HALAMAN SISWA
+// HALAMAN PENGGUNA
 // ====================
 
 Route::middleware('auth')->group(function () {
 
-    // Dashboard
-    Route::get('/dashboard', function () {
-        return view('dashboard');
-    })->name('dashboard');
+    // ====================
+    // LOGOUT
+    // ====================
 
-    // Daftar pelajaran
-    Route::get('/pelajaran', [SubjectController::class, 'index'])
-        ->name('pelajaran');
+    Route::post('/logout', [AuthController::class, 'logout'])
+        ->name('logout');
 
-    // Detail materi untuk siswa
-    Route::get('/materi/{material}', [MaterialController::class, 'show'])
-        ->name('materi.show');
 
-    // Latihan quiz
-    Route::get('/latihan', [QuizController::class, 'studentIndex'])
-        ->name('latihan');
+    // ====================
+    // PROFIL SISWA
+    // ====================
 
-    // Profil
     Route::get('/profil', function () {
         return view('profil');
     })->name('profil');
 
-    // Mengerjakan quiz
-    Route::get('/quiz/{quiz}', [QuizController::class, 'showQuiz'])
-        ->name('quiz.start');
+    Route::put('/profil', [AuthController::class, 'updateProfile'])
+        ->name('profil.update');
 
-    // Mengirim jawaban quiz
-    Route::post('/quiz/{quiz}', [QuizController::class, 'submitQuiz'])
-        ->name('quiz.submit');
 
-    // Hasil quiz
-    Route::get('/hasil-quiz/{result}', [QuizController::class, 'showResult'])
-        ->name('quiz.result');
+    // ====================
+    // HALAMAN SISWA
+    // ====================
+
+    Route::middleware('check.grade')->group(function () {
+
+        Route::get('/dashboard', function () {
+            return view('dashboard');
+        })->name('dashboard');
+
+        Route::get('/pelajaran', [SubjectController::class, 'index'])
+            ->name('pelajaran');
+
+        Route::get('/materi/{material}', [MaterialController::class, 'show'])
+            ->name('materi.show');
+
+
+        // DAFTAR LATIHAN DAN QUIZ
+
+        Route::get('/latihan', [QuizController::class, 'studentIndex'])
+            ->name('latihan');
+
+
+        // MULAI LATIHAN ATAU QUIZ
+
+        Route::get('/quiz/{quiz}', [QuizController::class, 'showQuiz'])
+            ->name('quiz.start');
+
+
+        // KIRIM JAWABAN LATIHAN
+
+        Route::post('/latihan/{quiz}/periksa', [QuizController::class, 'checkPractice'])
+            ->name('latihan.check');
+
+
+        // KIRIM JAWABAN QUIZ
+
+        Route::post('/quiz/{quiz}', [QuizController::class, 'submitQuiz'])
+            ->name('quiz.submit');
+
+
+        // HASIL QUIZ
+
+        Route::get('/hasil-quiz/{result}', [QuizController::class, 'showResult'])
+            ->name('quiz.result');
+
+    });
 
 
     // ====================
@@ -85,7 +119,151 @@ Route::middleware('auth')->group(function () {
 
 
     // ====================
-    // ADMIN - DATA USER
+    // ADMIN - PENCARIAN
+    // ====================
+
+    Route::get('/admin/search', function (Request $request) {
+
+        // Pastikan hanya admin yang dapat mencari data admin
+        abort_unless(
+            auth()->check() && auth()->user()->role === 'admin',
+            403
+        );
+
+        $keyword = trim($request->query('q', ''));
+
+        if ($keyword === '') {
+            return response()->json([]);
+        }
+
+        // Konfigurasi tabel dan kolom pencarian
+        $configs = [
+
+            [
+                'table' => 'users',
+                'type' => 'Data User',
+                'fields' => ['name', 'email'],
+                'route' => 'admin.users.edit',
+            ],
+
+            [
+                'table' => 'subjects',
+                'type' => 'Pelajaran',
+                'fields' => ['name', 'title'],
+                'route' => 'admin.subjects.edit',
+            ],
+
+            [
+                'table' => 'materials',
+                'type' => 'Materi',
+                'fields' => ['title', 'name'],
+                'route' => 'admin.materials.edit',
+            ],
+
+            [
+                'table' => 'quizzes',
+                'type' => 'Quiz',
+                'fields' => ['title', 'name'],
+                'route' => 'admin.quizzes.edit',
+            ],
+
+        ];
+
+        $results = [];
+
+        foreach ($configs as $config) {
+
+            $table = $config['table'];
+
+            // Periksa apakah tabel tersedia
+            if (!Schema::hasTable($table)) {
+                continue;
+            }
+
+            $columns = Schema::getColumnListing($table);
+
+            // Ambil hanya kolom yang benar-benar tersedia
+            $searchFields = array_values(array_intersect(
+                $config['fields'],
+                $columns
+            ));
+
+            if (!in_array('id', $columns) || empty($searchFields)) {
+                continue;
+            }
+
+            // Proses pencarian
+            $query = DB::table($table)->where(function ($q) use ($searchFields, $keyword) {
+
+                foreach ($searchFields as $field) {
+                    $q->orWhere(
+                        $field,
+                        'LIKE',
+                        '%' . $keyword . '%'
+                    );
+                }
+
+            });
+
+            $items = $query->limit(8)->get();
+
+            foreach ($items as $item) {
+
+                $label = '';
+
+                foreach ($searchFields as $field) {
+
+                    if (!empty($item->$field)) {
+                        $label = $item->$field;
+                        break;
+                    }
+
+                }
+
+                if ($label === '') {
+                    continue;
+                }
+
+                $results[] = [
+                    'type' => $config['type'],
+                    'label' => $label,
+                    'url' => route($config['route'], $item->id),
+                ];
+
+            }
+
+        }
+
+        return response()->json($results);
+
+    })->name('admin.search');
+
+
+    // ====================
+    // ADMIN - PROFIL
+    // ====================
+
+    Route::get('/admin/profil', [SettingController::class, 'profile'])
+        ->name('admin.profile');
+
+    Route::put('/admin/profil', [SettingController::class, 'updateProfile'])
+        ->name('admin.profile.update');
+
+
+    // ====================
+    // ADMIN - PENGATURAN
+    // ====================
+
+    Route::get('/admin/pengaturan', [SettingController::class, 'index'])
+        ->name('admin.settings');
+
+    Route::put('/admin/pengaturan', [SettingController::class, 'update'])
+        ->name('admin.settings.update');
+
+
+    
+    // ====================
+    // ADMIN - USER
     // ====================
 
     Route::get('/admin/users', [UserController::class, 'index'])
@@ -108,7 +286,7 @@ Route::middleware('auth')->group(function () {
 
 
     // ====================
-    // ADMIN - DATA PELAJARAN
+    // ADMIN - PELAJARAN
     // ====================
 
     Route::get('/admin/subjects', [SubjectController::class, 'adminIndex'])
@@ -131,7 +309,7 @@ Route::middleware('auth')->group(function () {
 
 
     // ====================
-    // ADMIN - DATA MATERI
+    // ADMIN - MATERI
     // ====================
 
     Route::get('/admin/materials', [MaterialController::class, 'adminIndex'])
@@ -154,7 +332,7 @@ Route::middleware('auth')->group(function () {
 
 
     // ====================
-    // ADMIN - QUIZ
+    // ADMIN - LATIHAN DAN QUIZ
     // ====================
 
     Route::get('/admin/quizzes', [QuizController::class, 'adminIndex'])
@@ -177,7 +355,7 @@ Route::middleware('auth')->group(function () {
 
 
     // ====================
-    // ADMIN - KELOLA SOAL QUIZ
+    // ADMIN - KELOLA SOAL
     // ====================
 
     Route::get('/admin/quizzes/{quiz}/questions/create', [QuestionController::class, 'create'])

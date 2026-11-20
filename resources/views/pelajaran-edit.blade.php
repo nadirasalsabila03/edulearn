@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Edit Pelajaran - EduLearn</title>
+    <title>Tambah Pelajaran - EduLearn</title>
 
     <style>
         * {
@@ -167,10 +167,10 @@
         <div class="header">
 
             <div>
-                <h1>Edit Pelajaran</h1>
+                <h1>Tambah Pelajaran</h1>
 
                 <p>
-                    Ubah data pelajaran EduLearn.
+                    Tambahkan pelajaran baru ke EduLearn.
                 </p>
             </div>
 
@@ -210,12 +210,11 @@
         <div class="card">
 
             <form
-                action="{{ route('admin.subjects.update', $subject->id) }}"
+                action="{{ route('admin.subjects.store') }}"
                 method="POST"
             >
 
                 @csrf
-                @method('PUT')
 
                 <div class="form-group">
 
@@ -227,7 +226,8 @@
                         type="text"
                         id="name"
                         name="name"
-                        value="{{ old('name', $subject->name) }}"
+                        value="{{ old('name') }}"
+                        placeholder="Contoh: Matematika"
                         required
                     >
 
@@ -243,7 +243,8 @@
                     <textarea
                         id="description"
                         name="description"
-                    >{{ old('description', $subject->description) }}</textarea>
+                        placeholder="Masukkan deskripsi pelajaran"
+                    >{{ old('description') }}</textarea>
 
                 </div>
 
@@ -254,7 +255,7 @@
                         type="submit"
                         class="save-button"
                     >
-                        Simpan Perubahan
+                        Simpan Pelajaran
                     </button>
 
                     <a

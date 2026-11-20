@@ -160,47 +160,6 @@
             background: #125fa8;
         }
 
-        .or {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin: 22px 0;
-            color: #9aa7b5;
-            font-size: 13px;
-        }
-
-        .or::before,
-        .or::after {
-            content: "";
-            flex: 1;
-            height: 1px;
-            background: #e0e5ea;
-        }
-
-        .google-btn {
-            width: 100%;
-            height: 46px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            background: white;
-            border: 1px solid #d7e0e8;
-            border-radius: 7px;
-            color: #334e68;
-            font-size: 14px;
-            cursor: pointer;
-        }
-
-        .google-btn:hover {
-            background: #f7f9fb;
-        }
-
-        .google-icon {
-            width: 20px;
-            height: 20px;
-        }
-
         .login {
             text-align: center;
             margin-top: 22px;
@@ -239,11 +198,9 @@
     </style>
 </head>
 
-
 <body>
 
 <div class="container">
-
 
     <!-- BAGIAN KIRI -->
 
@@ -261,7 +218,6 @@
 
         </div>
 
-
         <div class="left-content">
 
             <h1>
@@ -278,13 +234,11 @@
 
         </div>
 
-
         <div class="books">
             📚
         </div>
 
     </section>
-
 
 
     <!-- BAGIAN KANAN -->
@@ -313,7 +267,6 @@
         @endif
 
 
-
         <!-- FORM REGISTER -->
 
         <form
@@ -322,7 +275,6 @@
         >
 
             @csrf
-
 
             <!-- NAMA -->
 
@@ -342,8 +294,6 @@
                 >
 
             </div>
-
-            
 
 
             <!-- EMAIL -->
@@ -416,55 +366,6 @@
         </form>
 
 
-
-        <!-- PEMISAH -->
-
-        <div class="or">
-            atau
-        </div>
-
-
-
-        <!-- GOOGLE -->
-
-        <button
-            class="google-btn"
-            type="button"
-        >
-
-            <svg
-                class="google-icon"
-                viewBox="0 0 24 24"
-            >
-
-                <path
-                    fill="#4285F4"
-                    d="M21.35 12.27c0-.71-.06-1.39-.18-2.05H12v3.88h5.24a4.48 4.48 0 0 1-1.94 2.94v2.45h3.14c1.84-1.69 2.91-4.18 2.91-7.22z"
-                />
-
-                <path
-                    fill="#34A853"
-                    d="M12 21.5c2.63 0 4.84-.87 6.45-2.36l-3.14-2.45c-.87.58-1.98.92-3.31.92-2.55 0-4.71-1.72-5.49-4.04H3.27v2.53A9.75 9.75 0 0 0 12 21.5z"
-                />
-
-                <path
-                    fill="#FBBC05"
-                    d="M6.51 13.57A5.86 5.86 0 0 1 6.2 12c0-.54.1-1.07.31-1.57V7.9H3.27A9.76 9.76 0 0 0 2.25 12c0 1.57.38 3.05 1.02 4.1l3.24-2.53z"
-                />
-
-                <path
-                    fill="#EA4335"
-                    d="M12 6.39c1.43 0 2.71.49 3.72 1.45l2.79-2.79C16.84 3.43 14.63 2.5 12 2.5a9.75 9.75 0 0 0-8.73 5.4l3.24 2.53C7.29 8.11 9.45 6.39 12 6.39z"
-                />
-
-            </svg>
-
-            Daftar dengan Google
-
-        </button>
-
-
-
         <!-- KEMBALI KE LOGIN -->
 
         <div class="login">
@@ -476,7 +377,6 @@
             </a>
 
         </div>
-
 
     </section>
 

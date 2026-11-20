@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Subject;
 use Illuminate\Http\Request;
-use App\Models\Material;
 
 class SubjectController extends Controller
 {
@@ -12,16 +11,42 @@ class SubjectController extends Controller
     // HALAMAN PELAJARAN SISWA
     // =========================
 
-    public function index()
+    public function index(Request $request)
     {
-        if (!auth()->check()) {
+        $user = auth()->user();
+
+        if (!$user) {
             abort(403);
+        }
+
+        // Pastikan siswa sudah memilih kelas
+        if ($user->role !== 'admin' && !$user->grade) {
+            return redirect()
+                ->route('profil')
+                ->with('warning', 'Silakan pilih kelas terlebih dahulu.');
+        }
+
+        // Validasi filter kelas
+        $request->validate([
+            'grade' => 'sometimes|in:10,11,12',
+        ]);
+
+        // Default menggunakan kelas yang tersimpan di profil
+        $selectedGrade = $request->query('grade', $user->grade);
+
+        // Ambil pelajaran beserta materi sesuai kelas
+        $subjects = Subject::with([
+            'materials' => function ($query) use ($selectedGrade) {
+                $query->where('grade', $selectedGrade);
+            }
+        ])->get();
+
+        return view('pelajaran', compact(
+            'subjects',
+            'selectedGrade'
+        ));
     }
 
-        $subjects = Subject::with('materials')->get();
-
-        return view('pelajaran', compact('subjects'));
-    }
 
     // =========================
     // ADMIN - DAFTAR PELAJARAN

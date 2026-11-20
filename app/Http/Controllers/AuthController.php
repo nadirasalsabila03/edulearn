@@ -26,12 +26,22 @@ class AuthController extends Controller
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
 
-            // Kalau admin, masuk ke halaman admin
-            if (Auth::user()->role === 'admin') {
+            $user = Auth::user();
+
+            // Jika admin, langsung masuk dashboard admin
+            if ($user->role === 'admin') {
                 return redirect()->route('admin');
             }
 
-            // Kalau user biasa, masuk dashboard
+            // Jika belum memilih kelas, arahkan ke profil
+            if ($user->grade === null) {
+                return redirect()->route('profil')->with(
+                    'warning',
+                    'Silakan pilih kelas terlebih dahulu sebelum mulai belajar.'
+                );
+            }
+
+            // Jika sudah memilih kelas, masuk dashboard
             return redirect()->route('dashboard');
         }
 
@@ -50,23 +60,39 @@ class AuthController extends Controller
     public function register(Request $request)
     {
         $request->validate([
-        'name' => 'required|string|max:255',
-        'email' => 'required|email|unique:users,email',
-        'grade' => 'required|in:10,11,12',
-        'password' => 'required|min:6|confirmed',
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|unique:users,email',
+            'password' => 'required|min:6|confirmed',
         ]);
 
         User::create([
-           'name' => $request->name,
-           'email' => $request->email,
-           'password' => Hash::make($request->password),
-           'grade' => $request->grade,
-           'role' => 'user', 
+            'name' => $request->name,
+            'email' => $request->email,
+            'password' => Hash::make($request->password),
+            'grade' => null,
+            'role' => 'user',
         ]);
 
         return redirect()
             ->route('login')
             ->with('success', 'Akun berhasil dibuat. Silakan login.');
+    }
+
+    // Menyimpan atau mengubah kelas pengguna
+    public function updateProfile(Request $request)
+    {
+        $request->validate([
+            'grade' => 'required|in:10,11,12',
+        ]);
+
+        $user = Auth::user();
+
+        $user->grade = $request->grade;
+        $user->save();
+
+        return redirect()
+            ->route('profil')
+            ->with('success', 'Kelas berhasil diperbarui.');
     }
 
     // Logout

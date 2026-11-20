@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tambah Quiz - EduLearn</title>
+    <title>Tambah Latihan / Quiz - EduLearn</title>
 
     <style>
         * {
@@ -52,9 +52,7 @@
             margin-bottom: 8px;
         }
 
-        input,
-        select,
-        textarea {
+        input, select, textarea {
             width: 100%;
             padding: 12px;
             border: 1px solid #d6e0ea;
@@ -68,9 +66,7 @@
             resize: vertical;
         }
 
-        input:focus,
-        select:focus,
-        textarea:focus {
+        input:focus, select:focus, textarea:focus {
             border-color: #2d8bea;
         }
 
@@ -110,37 +106,30 @@
 <body>
 
 <div class="container">
-
     <div class="card">
 
-        <h1>Tambah Quiz</h1>
+        <h1>Tambah Latihan / Quiz</h1>
 
         <p class="subtitle">
-            Tambahkan quiz baru untuk siswa EduLearn.
+            Tambahkan latihan soal atau quiz baru untuk siswa EduLearn.
         </p>
 
         <form action="{{ route('admin.quizzes.store') }}" method="POST">
-
             @csrf
 
+            <!-- PILIH PELAJARAN -->
             <div class="form-group">
                 <label for="subject_id">Pelajaran</label>
 
                 <select name="subject_id" id="subject_id" required>
-
                     <option value="">-- Pilih Pelajaran --</option>
 
                     @foreach($subjects as $subject)
-
-                        <option
-                            value="{{ $subject->id }}"
-                            {{ old('subject_id') == $subject->id ? 'selected' : '' }}
-                        >
+                        <option value="{{ $subject->id }}"
+                            {{ old('subject_id') == $subject->id ? 'selected' : '' }}>
                             {{ $subject->name }}
                         </option>
-
                     @endforeach
-
                 </select>
 
                 @error('subject_id')
@@ -148,70 +137,100 @@
                 @enderror
             </div>
 
-
+            <!-- PILIH KELAS -->
             <div class="form-group">
+                <label for="grade">Kelas</label>
 
-                <label for="title">
-                    Judul Quiz
-                </label>
+                <select name="grade" id="grade" required>
+                    <option value="">-- Pilih Kelas --</option>
+
+                    <option value="10" {{ old('grade') == '10' ? 'selected' : '' }}>
+                        Kelas 10
+                    </option>
+
+                    <option value="11" {{ old('grade') == '11' ? 'selected' : '' }}>
+                        Kelas 11
+                    </option>
+
+                    <option value="12" {{ old('grade') == '12' ? 'selected' : '' }}>
+                        Kelas 12
+                    </option>
+                </select>
+
+                @error('grade')
+                    <div class="error">{{ $message }}</div>
+                @enderror
+            </div>
+
+            <!-- PILIH JENIS -->
+            <div class="form-group">
+                <label for="type">Jenis</label>
+
+                <select name="type" id="type" required>
+                    <option value="">-- Pilih Jenis --</option>
+
+                    <option value="latihan"
+                        {{ old('type') == 'latihan' ? 'selected' : '' }}>
+                        Latihan Soal
+                    </option>
+
+                    <option value="quiz"
+                        {{ old('type', 'quiz') == 'quiz' ? 'selected' : '' }}>
+                        Quiz
+                    </option>
+                </select>
+
+                @error('type')
+                    <div class="error">{{ $message }}</div>
+                @enderror
+            </div>
+
+            <!-- JUDUL -->
+            <div class="form-group">
+                <label for="title">Judul</label>
 
                 <input
                     type="text"
                     id="title"
                     name="title"
                     value="{{ old('title') }}"
-                    placeholder="Contoh: Quiz Persamaan Linear"
+                    placeholder="Contoh: Latihan Persamaan Linear"
                     required
                 >
 
                 @error('title')
                     <div class="error">{{ $message }}</div>
                 @enderror
-
             </div>
 
-
+            <!-- DESKRIPSI -->
             <div class="form-group">
-
-                <label for="description">
-                    Deskripsi
-                </label>
+                <label for="description">Deskripsi</label>
 
                 <textarea
                     id="description"
                     name="description"
-                    placeholder="Masukkan deskripsi quiz..."
+                    placeholder="Masukkan deskripsi latihan atau quiz..."
                 >{{ old('description') }}</textarea>
 
                 @error('description')
                     <div class="error">{{ $message }}</div>
                 @enderror
-
             </div>
 
-
+            <!-- TOMBOL -->
             <div class="buttons">
-
-                <a
-                    href="{{ route('admin.quizzes') }}"
-                    class="btn btn-secondary"
-                >
+                <a href="{{ route('admin.quizzes') }}" class="btn btn-secondary">
                     Batal
                 </a>
 
-                <button
-                    type="submit"
-                    class="btn btn-primary"
-                >
-                    Simpan Quiz
+                <button type="submit" class="btn btn-primary">
+                    Simpan
                 </button>
-
             </div>
 
         </form>
-
     </div>
-
 </div>
 
 </body>

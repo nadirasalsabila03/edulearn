@@ -18,7 +18,9 @@ class MaterialController extends Controller
             abort(403);
         }
 
-        $materials = Material::with('subject')->latest()->get();
+        $materials = Material::with('subject')
+            ->latest()
+            ->get();
 
         return view('materi-admin', compact('materials'));
     }
@@ -48,12 +50,14 @@ class MaterialController extends Controller
 
         $request->validate([
             'subject_id' => 'required|exists:subjects,id',
+            'grade' => 'required|in:10,11,12',
             'title' => 'required|string|max:255',
             'content' => 'required|string',
         ]);
 
         Material::create([
             'subject_id' => $request->subject_id,
+            'grade' => $request->grade,
             'title' => $request->title,
             'content' => $request->content,
         ]);
@@ -88,12 +92,14 @@ class MaterialController extends Controller
 
         $request->validate([
             'subject_id' => 'required|exists:subjects,id',
+            'grade' => 'required|in:10,11,12',
             'title' => 'required|string|max:255',
             'content' => 'required|string',
         ]);
 
         $material->update([
             'subject_id' => $request->subject_id,
+            'grade' => $request->grade,
             'title' => $request->title,
             'content' => $request->content,
         ]);
@@ -121,15 +127,35 @@ class MaterialController extends Controller
             ->with('success', 'Materi berhasil dihapus.');
     }
 
+
     // =========================
     // SISWA - DETAIL MATERI
     // =========================
 
     public function show(Material $material)
     {
+        $user = auth()->user();
+
+        if (!$user) {
+            abort(403);
+        }
+
+        // Siswa harus memilih kelas terlebih dahulu
+        if ($user->role !== 'admin' && !$user->grade) {
+            return redirect()
+                ->route('profil')
+                ->with('warning', 'Silakan pilih kelas terlebih dahulu.');
+        }
+
+        // Pastikan materi memiliki kelas yang valid
+        if (!in_array($material->grade, ['10', '11', '12'], true)) {
+            abort(404);
+        }
+
+        // Materi bisa dilihat setelah kelas dipilih.
+        // Siswa dapat membuka materi kelas lain melalui filter pelajaran.
         $material->load('subject');
 
         return view('materi-detail', compact('material'));
     }
-
 }

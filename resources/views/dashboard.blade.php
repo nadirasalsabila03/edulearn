@@ -397,12 +397,6 @@
                 </a>
             </li>
 
-            <li>
-                <a href="{{ route('pelajaran') }}">
-                    <span class="menu-icon">⌕</span>
-                    Jelajahi Pelajaran
-                </a>
-            </li>
 
             <li>
                 <a href="{{ route('latihan') }}">

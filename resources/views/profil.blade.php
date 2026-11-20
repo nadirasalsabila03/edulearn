@@ -267,6 +267,87 @@
             font-weight: 600;
         }
 
+        /* NOTIFICATION */
+
+        .success-message {
+            padding: 13px 15px;
+            background: #e8f7ee;
+            color: #21864a;
+            border: 1px solid #bce5ca;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 13px;
+        }
+
+        .error-message {
+            padding: 13px 15px;
+            background: #ffebee;
+            color: #c62828;
+            border: 1px solid #ffcdd2;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 13px;
+        }
+
+        .warning-message {
+            padding: 13px 15px;
+            background: #fff8e1;
+            color: #8a6200;
+            border: 1px solid #ffe0a3;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        /* FORM KELAS */
+
+        .grade-form {
+            margin-top: 25px;
+            padding-top: 22px;
+            border-top: 1px solid #edf1f5;
+        }
+
+        .grade-form label {
+            display: block;
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .grade-form select {
+            width: 100%;
+            height: 46px;
+            padding: 0 12px;
+            border: 1px solid #d7e0e8;
+            border-radius: 7px;
+            font-size: 14px;
+            color: #173b57;
+            background: white;
+            outline: none;
+        }
+
+        .grade-form select:focus {
+            border-color: #1976d2;
+        }
+
+        .grade-form button {
+            width: 100%;
+            height: 46px;
+            margin-top: 15px;
+            border: none;
+            border-radius: 7px;
+            background: #1976d2;
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .grade-form button:hover {
+            background: #125fa8;
+        }
+
         .note {
             margin-top: 20px;
             padding: 15px;
@@ -344,7 +425,6 @@
 
         </div>
 
-
         <ul class="menu">
 
             <li>
@@ -361,16 +441,10 @@
                 </a>
             </li>
 
-            <li>
-                <a href="{{ route('pelajaran') }}">
-                    <span class="menu-icon">⌕</span>
-                    Jelajahi Pelajaran
-                </a>
-            </li>
 
             <li>
                 <a href="{{ route('latihan') }}">
-                    <span class="menu-icon">▤</span>
+                    <span class="menu-icon">✎</span>
                     Latihan & Quiz
                 </a>
             </li>
@@ -385,13 +459,11 @@
             </li>
 
             <li>
-
                 <form
                     action="{{ route('logout') }}"
                     method="POST"
                     class="logout-form"
                 >
-
                     @csrf
 
                     <button
@@ -403,7 +475,6 @@
                     </button>
 
                 </form>
-
             </li>
 
         </ul>
@@ -420,16 +491,13 @@
         <div class="topbar">
 
             <div class="search">
-
                 <span>⌕</span>
 
                 <input
                     type="text"
                     placeholder="Cari materi, pelajaran, atau latihan soal..."
                 >
-
             </div>
-
 
             <div class="profile-top">
 
@@ -458,15 +526,34 @@
 
         <div class="page-title">
 
-            <h1>
-                Profil Saya
-            </h1>
+            <h1>Profil Saya</h1>
 
             <p>
-                Informasi akun dan profil pengguna EduLearn.
+                Informasi akun dan pengaturan kelas EduLearn.
             </p>
 
         </div>
+
+
+        <!-- NOTIFICATION -->
+
+        @if (session('success'))
+            <div class="success-message">
+                {{ session('success') }}
+            </div>
+        @endif
+
+        @if (session('warning'))
+            <div class="warning-message">
+                {{ session('warning') }}
+            </div>
+        @endif
+
+        @if ($errors->any())
+            <div class="error-message">
+                {{ $errors->first() }}
+            </div>
+        @endif
 
 
         <!-- PROFILE CONTENT -->
@@ -501,10 +588,7 @@
 
             <div class="info-card">
 
-                <h2>
-                    Informasi Akun
-                </h2>
-
+                <h2>Informasi Akun</h2>
 
                 <div class="info-row">
 
@@ -518,7 +602,6 @@
 
                 </div>
 
-
                 <div class="info-row">
 
                     <div class="info-label">
@@ -530,7 +613,6 @@
                     </div>
 
                 </div>
-
 
                 <div class="info-row">
 
@@ -544,6 +626,23 @@
 
                 </div>
 
+                <div class="info-row">
+
+                    <div class="info-label">
+                        Kelas Saat Ini
+                    </div>
+
+                    <div class="info-value">
+
+                        @if (auth()->user()->grade)
+                            Kelas {{ auth()->user()->grade }}
+                        @else
+                            Belum dipilih
+                        @endif
+
+                    </div>
+
+                </div>
 
                 <div class="info-row">
 
@@ -558,12 +657,67 @@
                 </div>
 
 
+                <!-- FORM PILIH KELAS -->
+
+                <form
+                    action="{{ route('profil.update') }}"
+                    method="POST"
+                    class="grade-form"
+                >
+
+                    @csrf
+                    @method('PUT')
+
+                    <label for="grade">
+                        Pilih Kelas
+                    </label>
+
+                    <select
+                        name="grade"
+                        id="grade"
+                        required
+                    >
+
+                        <option value="">
+                            -- Pilih Kelas --
+                        </option>
+
+                        <option
+                            value="10"
+                            {{ auth()->user()->grade == '10' ? 'selected' : '' }}
+                        >
+                            Kelas 10
+                        </option>
+
+                        <option
+                            value="11"
+                            {{ auth()->user()->grade == '11' ? 'selected' : '' }}
+                        >
+                            Kelas 11
+                        </option>
+
+                        <option
+                            value="12"
+                            {{ auth()->user()->grade == '12' ? 'selected' : '' }}
+                        >
+                            Kelas 12
+                        </option>
+
+                    </select>
+
+                    <button type="submit">
+                        Simpan Kelas
+                    </button>
+
+                </form>
+
+
                 <div class="note">
 
-                    Data profil diambil langsung dari akun
-                    yang sedang login. Untuk saat ini halaman
-                    profil digunakan untuk menampilkan informasi
-                    akun pengguna.
+                    Pilih kelas sesuai tingkat pendidikan saat ini.
+                    Materi dan latihan soal nantinya akan disesuaikan
+                    dengan kelas yang dipilih. Kamu juga bisa
+                    mengganti kelas melalui halaman profil ini.
 
                 </div>
 

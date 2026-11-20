@@ -23,6 +23,7 @@
             min-height: 100vh;
         }
 
+        /* SIDEBAR */
         .sidebar {
             width: 280px;
             background: #173b57;
@@ -92,11 +93,14 @@
             margin: 25px 8px;
         }
 
+        /* MAIN */
         .main {
             flex: 1;
             padding: 30px;
+            min-width: 0;
         }
 
+        /* TOPBAR */
         .topbar {
             display: flex;
             justify-content: space-between;
@@ -105,8 +109,14 @@
             margin-bottom: 30px;
         }
 
-        .search {
+        /* SEARCH */
+        .search-wrapper {
             width: 60%;
+            position: relative;
+        }
+
+        .search {
+            width: 100%;
             background: white;
             border-radius: 12px;
             padding: 14px 18px;
@@ -114,6 +124,11 @@
             align-items: center;
             gap: 12px;
             border: 1px solid #e1e8f0;
+        }
+
+        .search:focus-within {
+            border-color: #2d8bea;
+            box-shadow: 0 0 0 3px rgba(45,139,234,0.12);
         }
 
         .search span {
@@ -126,12 +141,15 @@
             outline: none;
             width: 100%;
             font-size: 14px;
+            color: #173b57;
+            background: transparent;
         }
 
         .search input::placeholder {
             color: #8a9aaa;
         }
 
+        /* PROFILE */
         .profile {
             display: flex;
             align-items: center;
@@ -162,6 +180,7 @@
             color: #64748b;
         }
 
+        /* WELCOME */
         .welcome {
             background: #e8f4ff;
             padding: 28px 30px;
@@ -180,6 +199,7 @@
             font-size: 14px;
         }
 
+        /* STATISTIK */
         .stats {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -209,6 +229,7 @@
             font-size: 13px;
         }
 
+        /* KELOLA DATA */
         .section-title {
             margin-bottom: 15px;
             font-size: 21px;
@@ -259,6 +280,19 @@
             line-height: 1.5;
         }
 
+        /* HASIL PENCARIAN KOSONG */
+        .search-empty {
+            display: none;
+            background: white;
+            border: 1px solid #e3eaf2;
+            border-radius: 13px;
+            padding: 25px;
+            color: #64748b;
+            text-align: center;
+            grid-column: 1 / -1;
+        }
+
+        /* RESPONSIVE */
         @media (max-width: 900px) {
             .sidebar {
                 width: 230px;
@@ -300,7 +334,7 @@
                 display: block;
             }
 
-            .search {
+            .search-wrapper {
                 width: 100%;
                 margin-bottom: 12px;
             }
@@ -328,22 +362,16 @@
     <aside class="sidebar">
 
         <div class="logo">
-
-            <div class="logo-icon">
-                🎓
-            </div>
+            <div class="logo-icon">🎓</div>
 
             <div class="logo-text">
                 <h2>EduLearn</h2>
                 <p>Panel Administrator</p>
             </div>
-
         </div>
-
 
         <ul class="menu">
 
-            <!-- DASHBOARD -->
             <li>
                 <a href="{{ route('admin') }}" class="active">
                     <span class="menu-icon">⌂</span>
@@ -351,8 +379,6 @@
                 </a>
             </li>
 
-
-            <!-- DATA USER -->
             <li>
                 <a href="{{ route('admin.users') }}">
                     <span class="menu-icon">👥</span>
@@ -360,8 +386,6 @@
                 </a>
             </li>
 
-
-            <!-- PELAJARAN -->
             <li>
                 <a href="{{ route('admin.subjects') }}">
                     <span class="menu-icon">📚</span>
@@ -369,8 +393,6 @@
                 </a>
             </li>
 
-
-            <!-- MATERI -->
             <li>
                 <a href="{{ route('admin.materials') }}">
                     <span class="menu-icon">📖</span>
@@ -378,9 +400,6 @@
                 </a>
             </li>
 
-
-            <!-- QUIZ & SOAL -->
-            <!-- INI YANG TADI MASIH # -->
             <li>
                 <a href="{{ route('admin.quizzes') }}">
                     <span class="menu-icon">📝</span>
@@ -388,64 +407,42 @@
                 </a>
             </li>
 
-
             <div class="divider"></div>
 
-
-            <!-- PENGATURAN -->
             <li>
-                <a href="#">
+                <a href="{{ route('admin.settings') }}">
                     <span class="menu-icon">⚙</span>
                     Pengaturan
                 </a>
             </li>
 
-
-            <!-- KELUAR -->
             <li>
-
-                <form
-                    action="{{ route('logout') }}"
-                    method="POST"
-                    style="margin:0;"
-                >
-
+                <form action="{{ route('logout') }}" method="POST" style="margin:0;">
                     @csrf
 
-                    <button
-                        type="submit"
-                        style="
-                            width:100%;
-                            display:flex;
-                            align-items:center;
-                            gap:15px;
-                            padding:13px 15px;
-                            color:white;
-                            background:transparent;
-                            border:none;
-                            border-radius:9px;
-                            font-size:16px;
-                            cursor:pointer;
-                            text-align:left;
-                        "
-                    >
-
-                        <span class="menu-icon">
-                            ↪
-                        </span>
-
+                    <button type="submit" style="
+                        width:100%;
+                        display:flex;
+                        align-items:center;
+                        gap:15px;
+                        padding:13px 15px;
+                        color:white;
+                        background:transparent;
+                        border:none;
+                        border-radius:9px;
+                        font-size:16px;
+                        cursor:pointer;
+                        text-align:left;
+                    ">
+                        <span class="menu-icon">↪</span>
                         Keluar
-
                     </button>
-
                 </form>
-
             </li>
 
         </ul>
 
     </aside>
-
 
     <!-- MAIN -->
     <main class="main">
@@ -453,47 +450,41 @@
         <!-- TOPBAR -->
         <div class="topbar">
 
-            <div class="search">
+            <div class="search-wrapper">
 
-                <span>⌕</span>
+                <div class="search">
+                    <span>⌕</span>
 
-                <input
-                    type="text"
-                    placeholder="Cari user, pelajaran, materi, atau quiz..."
-                >
+                    <input
+                        type="text"
+                        id="adminSearch"
+                        placeholder="Cari user, pelajaran, materi, atau quiz..."
+                        autocomplete="off"
+                    >
+                </div>
 
             </div>
 
-
             <div class="profile">
 
-                <div class="profile-icon">
-                    👤
-                </div>
+                <div class="profile-icon">👤</div>
 
                 <div class="profile-info">
-
                     <strong>
                         {{ auth()->user()->name ?? 'Administrator' }}
                     </strong>
 
-                    <small>
-                        Admin EduLearn
-                    </small>
-
+                    <small>Admin EduLearn</small>
                 </div>
 
             </div>
 
         </div>
 
-
         <!-- WELCOME -->
         <section class="welcome">
 
-            <h1>
-                Selamat Datang, Admin 👋
-            </h1>
+            <h1>Selamat Datang, Admin 👋</h1>
 
             <p>
                 Kelola data pengguna, pelajaran, materi, dan quiz EduLearn dengan mudah.
@@ -501,160 +492,146 @@
 
         </section>
 
-
         <!-- STATISTIK -->
         <section class="stats">
 
             <div class="stat">
-
-                <div class="stat-icon">
-                    👥
-                </div>
-
-                <h2>
-                    {{ $totalUsers ?? 0 }}
-                </h2>
-
-                <p>
-                    Total User
-                </p>
-
+                <div class="stat-icon">👥</div>
+                <h2>{{ $totalUsers ?? 0 }}</h2>
+                <p>Total User</p>
             </div>
 
-
             <div class="stat">
-
-                <div class="stat-icon">
-                    📚
-                </div>
-
-                <h2>
-                    {{ $totalSubjects ?? 0 }}
-                </h2>
-
-                <p>
-                    Total Pelajaran
-                </p>
-
+                <div class="stat-icon">📚</div>
+                <h2>{{ $totalSubjects ?? 0 }}</h2>
+                <p>Total Pelajaran</p>
             </div>
 
-
             <div class="stat">
-
-                <div class="stat-icon">
-                    📝
-                </div>
-
-                <h2>
-                    {{ $totalQuizzes ?? 0 }}
-                </h2>
-
-                <p>
-                    Total Quiz
-                </p>
-
+                <div class="stat-icon">📝</div>
+                <h2>{{ $totalQuizzes ?? 0 }}</h2>
+                <p>Total Quiz</p>
             </div>
 
         </section>
-
 
         <!-- KELOLA DATA -->
         <h2 class="section-title">
             Kelola Data EduLearn
         </h2>
 
-
         <section class="manage">
 
-            <!-- DATA USER -->
-            <a
-                href="{{ route('admin.users') }}"
-                class="manage-card"
-            >
-
-                <div class="manage-icon">
-                    👥
-                </div>
-
-                <h3>
-                    Data User
-                </h3>
-
+            <a href="{{ route('admin.users') }}" class="manage-card">
+                <div class="manage-icon">👥</div>
+                <h3>Data User</h3>
                 <p>
                     Tambah, lihat, ubah, dan hapus data pengguna EduLearn.
                 </p>
-
             </a>
 
-
-            <!-- PELAJARAN -->
-            <a
-                href="{{ route('admin.subjects') }}"
-                class="manage-card"
-            >
-
-                <div class="manage-icon">
-                    📚
-                </div>
-
-                <h3>
-                    Pelajaran
-                </h3>
-
+            <a href="{{ route('admin.subjects') }}" class="manage-card">
+                <div class="manage-icon">📚</div>
+                <h3>Pelajaran</h3>
                 <p>
                     Kelola daftar mata pelajaran yang tersedia untuk siswa.
                 </p>
-
             </a>
 
-
-            <!-- MATERI -->
-            <a
-                href="{{ route('admin.materials') }}"
-                class="manage-card"
-            >
-
-                <div class="manage-icon">
-                    📖
-                </div>
-
-                <h3>
-                    Materi
-                </h3>
-
+            <a href="{{ route('admin.materials') }}" class="manage-card">
+                <div class="manage-icon">📖</div>
+                <h3>Materi</h3>
                 <p>
                     Tambahkan dan kelola materi pembelajaran untuk setiap pelajaran.
                 </p>
-
             </a>
 
-
-            <!-- QUIZ & SOAL -->
-            <!-- INI JUGA SUDAH DIARAHKAN KE QUIZ -->
-            <a
-                href="{{ route('admin.quizzes') }}"
-                class="manage-card"
-            >
-
-                <div class="manage-icon">
-                    📝
-                </div>
-
-                <h3>
-                    Quiz & Soal
-                </h3>
-
+            <a href="{{ route('admin.quizzes') }}" class="manage-card">
+                <div class="manage-icon">📝</div>
+                <h3>Quiz & Soal</h3>
                 <p>
                     Kelola soal latihan dan quiz yang akan dikerjakan siswa.
                 </p>
-
             </a>
+
+            <div class="search-empty">
+                Menu tidak ditemukan.
+            </div>
 
         </section>
 
     </main>
 
 </div>
+
+<!-- JAVASCRIPT PENCARIAN -->
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const searchInput = document.getElementById('adminSearch');
+    const welcome = document.querySelector('.welcome');
+    const stats = document.querySelector('.stats');
+    const sectionTitle = document.querySelector('.section-title');
+    const manageCards = document.querySelectorAll('.manage-card');
+    const emptyMessage = document.querySelector('.search-empty');
+
+    if (!searchInput) return;
+
+    const keywords = {
+        'Data User': ['data user', 'user', 'pengguna'],
+        'Pelajaran': ['pelajaran', 'mata pelajaran'],
+        'Materi': ['materi', 'pembelajaran'],
+        'Quiz & Soal': ['quiz', 'soal', 'kuis', 'latihan']
+    };
+
+    searchInput.addEventListener('input', function () {
+
+        const keyword = this.value.toLowerCase().trim();
+        let found = 0;
+
+        if (keyword === '') {
+            welcome.style.display = '';
+            stats.style.display = '';
+            sectionTitle.textContent = 'Kelola Data EduLearn';
+
+            manageCards.forEach(function (card) {
+                card.style.display = '';
+            });
+
+            emptyMessage.style.display = 'none';
+            return;
+        }
+
+        welcome.style.display = 'none';
+        stats.style.display = 'none';
+        sectionTitle.textContent = 'Hasil Pencarian';
+
+        manageCards.forEach(function (card) {
+
+            const title = card.querySelector('h3')
+                .textContent.trim();
+
+            const cardKeywords = keywords[title] || [];
+
+            const match = cardKeywords.some(function (item) {
+                return item.includes(keyword) || keyword.includes(item);
+            });
+
+            if (match) {
+                card.style.display = '';
+                found++;
+            } else {
+                card.style.display = 'none';
+            }
+        });
+
+        emptyMessage.style.display = found === 0 ? 'block' : 'none';
+
+    });
+
+});
+</script>
 
 </body>
 </html>

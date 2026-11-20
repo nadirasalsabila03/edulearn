@@ -3,7 +3,6 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Pelajaran - EduLearn</title>
 
     <style>
@@ -182,6 +181,47 @@
             font-size: 14px;
         }
 
+        /* FILTER KELAS */
+
+        .grade-filter {
+            background: white;
+            border: 1px solid #e1e8f0;
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 20px;
+        }
+
+        .grade-filter label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .grade-filter select {
+            width: 100%;
+            max-width: 300px;
+            padding: 11px 13px;
+            border: 1px solid #dbe4ed;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #173b57;
+            background: white;
+            outline: none;
+        }
+
+        .grade-filter select:focus {
+            border-color: #2d8bea;
+        }
+
+        .grade-info {
+            color: #64748b;
+            font-size: 12px;
+            margin-top: 9px;
+        }
+
+        /* FILTER KATEGORI */
+
         .filter {
             display: flex;
             gap: 10px;
@@ -203,6 +243,8 @@
             color: white;
             border-color: #2788e8;
         }
+
+        /* KARTU PELAJARAN */
 
         .courses {
             display: grid;
@@ -242,6 +284,12 @@
             margin-bottom: 18px;
         }
 
+        .material-count {
+            font-size: 12px;
+            color: #64748b;
+            margin-bottom: 15px;
+        }
+
         .progress {
             width: 100%;
             height: 8px;
@@ -277,11 +325,73 @@
             font-weight: bold;
         }
 
+        .learn-button:hover {
+            background: #176fc5;
+        }
+
+        /* DAFTAR MATERI */
+
+        .material-list {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            margin-top: 14px;
+        }
+
+        .material-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            background: #f5f8fc;
+            border: 1px solid #e1e8f0;
+            border-radius: 8px;
+        }
+
+        .material-number {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 27px;
+            height: 27px;
+            flex-shrink: 0;
+            background: #e8f2ff;
+            color: #176fc5;
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .material-link {
+            color: #176fc5;
+            font-size: 13px;
+            font-weight: bold;
+            text-decoration: none;
+            line-height: 1.4;
+        }
+
+        .material-link:hover {
+            text-decoration: underline;
+        }
+
+        .material-empty {
+            color: #64748b;
+            background: #f5f8fc;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+        }
+
         .empty {
             background: white;
             padding: 40px;
             border-radius: 14px;
             text-align: center;
+        }
+
+        .empty p {
+            color: #64748b;
+            margin-top: 10px;
         }
 
         @media (max-width: 1050px) {
@@ -333,96 +443,11 @@
     </style>
 </head>
 
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-    const searchInput = document.getElementById('searchInput');
-    const courses = document.querySelectorAll('.course');
-    const filterButtons = document.querySelectorAll('.filter button');
-
-    let activeFilter = 'Semua';
-
-    function filterCourses() {
-        const keyword = searchInput.value.trim().toLowerCase();
-
-        courses.forEach(function (course) {
-            const heading = course.querySelector('h3');
-            const paragraphs = course.querySelectorAll('p');
-
-            const name = heading
-                ? heading.textContent.trim().toLowerCase()
-                : '';
-
-            const description = Array.from(paragraphs)
-                .map(function (p) {
-                    return p.textContent.trim().toLowerCase();
-                })
-                .join(' ');
-
-            // Pencarian teks
-            let matchesSearch =
-                name.includes(keyword) ||
-                description.includes(keyword);
-
-            // Kata sains menampilkan Fisika, Kimia, dan Biologi
-            if (keyword === 'sains') {
-                matchesSearch = [
-                    'fisika',
-                    'kimia',
-                    'biologi'
-                ].some(function (subject) {
-                    return name.includes(subject);
-                });
-            }
-
-            // Kata bahasa menampilkan Bahasa Indonesia dan Bahasa Inggris
-            if (keyword === 'bahasa') {
-                matchesSearch = name.includes('bahasa');
-            }
-
-            // Filter kategori
-            let matchesFilter = true;
-
-            if (activeFilter === 'Matematika') {
-                matchesFilter = name.includes('matematika');
-            } else if (activeFilter === 'Sains') {
-                matchesFilter = [
-                    'fisika',
-                    'kimia',
-                    'biologi'
-                ].some(function (subject) {
-                    return name.includes(subject);
-                });
-            } else if (activeFilter === 'Bahasa') {
-                matchesFilter = name.includes('bahasa');
-            }
-
-            course.style.display =
-                matchesSearch && matchesFilter ? '' : 'none';
-        });
-    }
-
-    if (searchInput) {
-        searchInput.addEventListener('input', filterCourses);
-    }
-
-    filterButtons.forEach(function (button) {
-        button.addEventListener('click', function () {
-            filterButtons.forEach(function (item) {
-                item.classList.remove('active');
-            });
-
-            button.classList.add('active');
-            activeFilter = button.textContent.trim();
-
-            filterCourses();
-        });
-    });
-});
-</script>
-
 <body>
 
 <div class="container">
+
+    <!-- SIDEBAR -->
 
     <aside class="sidebar">
 
@@ -451,12 +476,6 @@ document.addEventListener('DOMContentLoaded', function () {
                 </a>
             </li>
 
-            <li>
-                <a href="{{ route('pelajaran') }}">
-                    <span class="menu-icon">⌕</span>
-                    Jelajahi Pelajaran
-                </a>
-            </li>
 
             <li>
                 <a href="{{ route('latihan') }}">
@@ -489,6 +508,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     </aside>
 
+    <!-- KONTEN UTAMA -->
 
     <main class="main">
 
@@ -498,9 +518,9 @@ document.addEventListener('DOMContentLoaded', function () {
                 <span>⌕</span>
 
                 <input
-                type="text"
-                id="searchInput"
-                placeholder="Cari materi, pelajaran, atau latihan soal..."
+                    type="text"
+                    id="searchInput"
+                    placeholder="Cari materi, pelajaran, atau latihan soal..."
                 >
             </div>
 
@@ -512,13 +532,14 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 <div class="profile-info">
                     <strong>{{ auth()->user()->name }}</strong>
-                    <small>Siswa</small>
+                    <small>Siswa - Kelas {{ auth()->user()->grade }}</small>
                 </div>
 
             </div>
 
         </div>
 
+        <!-- JUDUL -->
 
         <div class="page-title">
 
@@ -533,27 +554,77 @@ document.addEventListener('DOMContentLoaded', function () {
 
         </div>
 
+        <!-- FILTER KELAS -->
+
+        <div class="grade-filter">
+
+            <form action="{{ route('pelajaran') }}" method="GET">
+
+                <label for="grade">
+                    Pilih Kelas Materi
+                </label>
+
+                <select
+                    name="grade"
+                    id="grade"
+                    onchange="this.form.submit()"
+                >
+
+                    <option
+                        value="10"
+                        {{ $selectedGrade == '10' ? 'selected' : '' }}
+                    >
+                        Kelas 10
+                    </option>
+
+                    <option
+                        value="11"
+                        {{ $selectedGrade == '11' ? 'selected' : '' }}
+                    >
+                        Kelas 11
+                    </option>
+
+                    <option
+                        value="12"
+                        {{ $selectedGrade == '12' ? 'selected' : '' }}
+                    >
+                        Kelas 12
+                    </option>
+
+                </select>
+
+            </form>
+
+            <p class="grade-info">
+                Kelas akun kamu: {{ auth()->user()->grade }}.
+                Kamu bisa memilih kelas lain untuk menjelajahi materi.
+            </p>
+
+        </div>
+
+        <!-- FILTER KATEGORI -->
 
         <div class="filter">
 
-            <button class="active">
+            <button type="button" class="active">
                 Semua
             </button>
 
-            <button>
+            <button type="button">
                 Matematika
             </button>
 
-            <button>
+            <button type="button">
                 Sains
             </button>
 
-            <button>
+            <button type="button">
                 Bahasa
             </button>
 
         </div>
 
+        <!-- DAFTAR PELAJARAN -->
 
         @if ($subjects->count() > 0)
 
@@ -561,7 +632,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 @foreach ($subjects as $subject)
 
-                    <div class="course" data-name="{{ strtolower($subject->name . ' ' . ($subject->description ?? '')) }}">
+                    <div class="course">
+
                         <div class="course-icon">
                             📚
                         </div>
@@ -571,29 +643,47 @@ document.addEventListener('DOMContentLoaded', function () {
                         </h3>
 
                         <p>
-                            {{ $subject->description }}
+                            {{ $subject->description ?? 'Materi pembelajaran ' . $subject->name }}
                         </p>
 
-                        <div class="progress">
-                            <div class="progress-bar"></div>
+                        <div class="material-count">
+                            {{ $subject->materials->count() }} materi tersedia
+                            · Kelas {{ $selectedGrade }}
                         </div>
 
-                        <div class="progress-info">
-                            <span>Progress</span>
-                            <span>0%</span>
-                        </div>
+                        
 
                         @if ($subject->materials->count() > 0)
-                        <a
-                            href="{{ route('materi.show', $subject->materials->first()->id) }}"
-                            class="learn-button"
-                        >
-                            Baca Materi →
-                        </a>
+
+                            <div class="material-list">
+
+                                @foreach ($subject->materials as $index => $material)
+
+                                    <div class="material-item">
+
+                                        <span class="material-number">
+                                            {{ $index + 1 }}
+                                        </span>
+
+                                        <a
+                                            href="{{ route('materi.show', $material->id) }}"
+                                            class="material-link"
+                                        >
+                                            {{ $material->title }}
+                                        </a>
+
+                                    </div>
+
+                                @endforeach
+
+                            </div>
+
                         @else
-                            <span class="learn-button" style="background: #9ca3af;">
-                            Materi Belum Tersedia
-                        </span>
+
+                            <div class="material-empty">
+                                Materi untuk kelas ini belum tersedia.
+                            </div>
+
                         @endif
 
                     </div>
@@ -621,6 +711,105 @@ document.addEventListener('DOMContentLoaded', function () {
     </main>
 
 </div>
+
+<!-- JAVASCRIPT PENCARIAN DAN FILTER KATEGORI -->
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const searchInput = document.getElementById('searchInput');
+    const courses = document.querySelectorAll('.course');
+    const filterButtons = document.querySelectorAll('.filter button');
+
+    let activeFilter = 'Semua';
+
+    function filterCourses() {
+
+        const keyword = searchInput
+            ? searchInput.value.trim().toLowerCase()
+            : '';
+
+        courses.forEach(function (course) {
+
+            const courseText = course.textContent.trim().toLowerCase();
+
+            const heading = course.querySelector('h3');
+
+            const name = heading
+                ? heading.textContent.trim().toLowerCase()
+                : '';
+
+            let matchesSearch = courseText.includes(keyword);
+
+            if (keyword === 'sains') {
+
+                matchesSearch = [
+                    'fisika',
+                    'kimia',
+                    'biologi'
+                ].some(function (subject) {
+                    return courseText.includes(subject);
+                });
+
+            }
+
+            if (keyword === 'bahasa') {
+                matchesSearch = courseText.includes('bahasa');
+            }
+
+            let matchesFilter = true;
+
+            if (activeFilter === 'Matematika') {
+
+                matchesFilter = name.includes('matematika');
+
+            } else if (activeFilter === 'Sains') {
+
+                matchesFilter = [
+                    'fisika',
+                    'kimia',
+                    'biologi'
+                ].some(function (subject) {
+                    return name.includes(subject);
+                });
+
+            } else if (activeFilter === 'Bahasa') {
+
+                matchesFilter = name.includes('bahasa');
+
+            }
+
+            course.style.display =
+                matchesSearch && matchesFilter ? '' : 'none';
+
+        });
+
+    }
+
+    if (searchInput) {
+        searchInput.addEventListener('input', filterCourses);
+    }
+
+    filterButtons.forEach(function (button) {
+
+        button.addEventListener('click', function () {
+
+            filterButtons.forEach(function (item) {
+                item.classList.remove('active');
+            });
+
+            button.classList.add('active');
+
+            activeFilter = button.textContent.trim();
+
+            filterCourses();
+
+        });
+
+    });
+
+});
+</script>
 
 </body>
 </html>
